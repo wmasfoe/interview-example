@@ -1,6 +1,6 @@
 # Lanqi Fluid 官网
 
-面向海外访客的英文 Astro 官网。页面由构建生成，询价入口为可点击的邮箱和电话。
+面向海外访客的英文 Astro 静态官网。站点介绍工业水处理设备，提供三个产品系列的详细规格，并通过邮箱和电话接受联系。正式域名为 `https://velmov.com`。
 
 ## 本地开发
 
@@ -21,34 +21,66 @@ npm run preview
 
 构建产物位于 `dist/`，按目录组织页面，例如 `dist/products/lq-ro/index.html`。`dist/404.html` 可由静态服务器作为 404 响应页提供。
 
-## 页面与资料来源
+默认构建用于预览，页面带 `noindex`。
 
-| 页面 | 路径 |
-| --- | --- |
-| 首页 | `/` |
-| 产品列表 | `/products/` |
-| 自动软水设备 | `/products/lq-s/` |
-| 反渗透纯水设备 | `/products/lq-ro/` |
-| 智能加药系统 | `/products/lq-d/` |
-| 关于 | `/about/` |
-| 联系 | `/contact/` |
+## 部署到 VPS
 
-产品资料在 `src/data/catalog.ts`，公司信息、联系方式和服务条款在 `src/data/company.ts`。英文内容来自[题目附带的虚构企业素材](https://github.com/ClustaAI/fullstack-interview/blob/main/02-website/company-profile.md)。省略了有冲突的成立年份和缺乏佐证的行业排名。设备图片由 ImageGen 生成，产品页标注为示意图。代码使用 Codex 协助开发。
+GitHub Actions 使用 Node.js 24 构建，然后经 SSH 将 `dist/` 上传到 VPS。VPS 运行 Caddy，由 Caddy 提供静态文件和 HTTPS。
 
-## 域名与索引
+### 初始化服务器
 
-默认构建用于本地预览，页面带 `noindex, follow`。设置 `SITE_URL` 后生成正式域名对应的 canonical、分享元数据，以及企业和面包屑 JSON-LD。只有明确启用 `SITE_INDEXABLE` 才会生成站点地图、在 `robots.txt` 声明其网址，并移除公开页面的 `noindex`。
-
-生产构建前需要用经审核的企业资料替换示例内容、可用的邮箱和电话，核对图片，并将 `src/data/company.ts` 中的 `demonstration` 设置为 `false`。随后通过 `.env` 或构建环境变量指定正式域名。
+在 Linux VPS 上安装 Caddy、`rsync`、`curl` 和 `flock`（Ubuntu/Debian 的 `util-linux` 包）。以下命令以 Ubuntu/Debian 为例，通过现有的管理账号运行。已经存在 `deploy` 用户时，从 `install` 开始。
 
 ```sh
-SITE_URL=https://www.example.com SITE_INDEXABLE=true npm run build
+sudo apt update
+sudo apt install -y caddy rsync curl util-linux
+sudo adduser --disabled-password --gecos '' deploy
+sudo install -d -m 0755 -o deploy -g deploy /srv/interview-example /srv/interview-example/releases
+sudo install -d -m 0700 -o deploy -g deploy /home/deploy/.ssh
 ```
 
-将示例 URL 换成实际 HTTPS 域名。VPS 部署是第二阶段，部署输入为 `dist/`。静态服务应保留目录路由和 `404` 状态，避免将未知路径回退到首页。
+在本机生成专用部署密钥。把 `.pub` 文件的内容追加到 VPS 上的 `/home/deploy/.ssh/authorized_keys`，保留该文件中的已有密钥。
 
-## 构建验收
+```sh
+ssh-keygen -t ed25519 -N '' -f ~/.ssh/interview-example-actions -C 'interview-example GitHub Actions'
+```
 
-- 直接访问每个页面，检查标题、内部链接、图片和联系方式。检查未知路径返回 `404`。
-- 从 `/products/lq-ro/` 的原始 HTML 核对 LQ-RO10 的 `10 t/h`、`≥ 98%`、`70–75%` 和 `11 kW`。检查详情页的型号与表头关联，以及 LQ-D 数据保存期限。
-- 检查正式构建的 canonical、`robots.txt`、`sitemap.xml` 和 JSON-LD。用真实域名上线后再验证第三方平台和目标市场可达性。
+确认 `velmov.com` 解析到 VPS，公网可以访问 `80/443`，GitHub Runner 可以访问部署账号使用的 SSH 端口。把示例站点块合并到服务器的 `/etc/caddy/Caddyfile`，保留已有站点配置。[Caddy 站点配置](deploy/Caddyfile.example)
+
+```sh
+sudo chown deploy:deploy /home/deploy/.ssh/authorized_keys
+sudo chmod 0600 /home/deploy/.ssh/authorized_keys
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+```
+
+### 配置 GitHub Actions
+
+在仓库 **Settings → Environments** 创建 `production`，将部署分支限制为 `main`。
+
+| 类型 | 名称 | 值 |
+| --- | --- | --- |
+| 环境 Secret | `VPS_SSH_KEY` | 专用部署私钥 |
+| 环境变量 | `VPS_HOST` | Runner 能访问的 VPS 公网 IP 或 SSH 主机名 |
+| 环境变量 | `VPS_KNOWN_HOSTS` | 从可信会话核验的 VPS `known_hosts` 记录，使用与 `VPS_HOST` 一致的主机名或 IP |
+| 环境变量 | `VPS_PORT` | 默认 `22` |
+| 环境变量 | `VPS_USER` | 默认 `deploy` |
+| 环境变量 | `SITE_URL` | 默认 `https://velmov.com`，需与 Caddy 的 HTTPS 域名一致 |
+| 环境变量 | `SITE_INDEXABLE` | 默认 `false`，发布材料确认后可设为 `true` |
+
+可通过可信的 `ssh test` 会话读取 `/etc/ssh/ssh_host_ed25519_key.pub`。`VPS_KNOWN_HOSTS` 中的一行应由 `VPS_HOST`、密钥类型、Base64 公钥组成，以空格分隔。如果 SSH 端口不是 22，主机字段使用 `[主机]:端口`。
+
+把工作流合入 `main` 后，进入 **Actions → Deploy website → Run workflow** 进行首发。工作流在 Runner 生成 `dist/`，将产物上传到独立版本目录，再原子切换 `current`。从 VPS 验证正式 HTTPS 地址上的版本标记、首页、产品页和 `404`，公开构建还会检查 sitemap。验证失败时恢复上一个版本，首次发布失败时撤下新版本。发布目录会保留，后续可按需清理已停用的旧版本。
+
+首发验证通过后，在 **Settings → Secrets and variables → Actions → Variables** 添加仓库变量 `VPS_AUTO_DEPLOY=true`，让 `main` 后续更新自动部署。手动部署入口仍然可用。[部署工作流](.github/workflows/deploy.yml)
+
+## 使用的 AI 工具
+
+- **OpenAI Codex** 用于梳理需求、开发 Astro 页面和部署脚本，以及运行构建和验证。
+- **OpenAI ImageGen** 用于生成首页工业场景和三张产品示意图。产品页标注了示意图，型号和规格取自提供的资料。
+
+## 给客户与交付方的说明
+
+- 当前公司与联系方式使用[提供的虚构企业资料](https://github.com/ClustaAI/fullstack-interview/blob/main/02-website/company-profile.md)。用于实际经营前，请核对产品规格、服务范围、联系方式和图片，再根据实际情况更新演示标识。产品资料位于 [`src/data/catalog.ts`](src/data/catalog.ts)，企业资料位于 [`src/data/company.ts`](src/data/company.ts)。
+- 产品系列各有独立 URL，型号、规格和适用条件直接写在 HTML 中，方便访客和抓取工具核对。邮箱与电话是站内的联系入口。
+- 构建时设置 `SITE_URL` 会生成 canonical 和结构化数据。内容审核通过后，将 `SITE_INDEXABLE` 改为 `true` 并重新部署，产物才会包含 sitemap 并允许公开页面被索引。公网访问、搜索收录和 AI 引用需要在上线后分别验证。

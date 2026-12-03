@@ -1,0 +1,22 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { products } from '../../data/catalog';
+
+const crumbs = [{ label: 'Home', path: '/' }, { label: 'Products', path: '/products/' }];
+---
+<SiteLayout title="Industrial Water Treatment Products" description="Browse Lanqi Fluid’s LQ-S automatic water softeners, LQ-RO reverse osmosis systems and LQ-D smart chemical dosing equipment." crumbs={crumbs}>
+  <div class="inner-page shell">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-heading">
+      <h1>Water treatment products</h1>
+      <p>Explore applications, model specifications and operating features for each product series.</p>
+    </header>
+    <ul class="product-grid" role="list">
+      {products.map((product) => <ProductCard product={product} headingLevel={2} />)}
+    </ul>
+    <div class="section-space"><ContactBand heading="Need help choosing a system?" /></div>
+  </div>
+</SiteLayout>

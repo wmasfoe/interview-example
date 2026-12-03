@@ -1,0 +1,6 @@
+---
+import { statistics } from '../data/company';
+---
+<dl class="statistics">
+  {statistics.map(({ value, label }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+</dl>

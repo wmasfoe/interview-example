@@ -1,0 +1,33 @@
+---
+import Brand from './Brand.astro';
+
+const pathname = Astro.url.pathname;
+const navigation = [
+  { href: '/', label: 'Home' },
+  { href: '/products/', label: 'Products' },
+  { href: '/about/', label: 'About' },
+];
+---
+<header class="site-header">
+  <div class="site-header-inner shell">
+    <Brand />
+    <nav class="desktop-nav" aria-label="Primary">
+      {navigation.map(({ href, label }) => (
+        <a
+          class:list={[pathname === href || (href !== '/' && pathname.startsWith(href)) ? 'nav-active' : null]}
+          aria-current={pathname === href ? 'page' : undefined}
+          href={href}
+        >{label}</a>
+      ))}
+    </nav>
+    <a class="button button-header" aria-current={pathname === '/contact/' ? 'page' : undefined} href="/contact/">Contact sales</a>
+    <details class="mobile-menu">
+      <summary>Menu <span aria-hidden="true"></span></summary>
+      <nav aria-label="Mobile primary">
+        {[...navigation, { href: '/contact/', label: 'Contact sales' }].map(({ href, label }) => (
+          <a aria-current={pathname === href ? 'page' : undefined} href={href}>{label}</a>
+        ))}
+      </nav>
+    </details>
+  </div>
+</header>

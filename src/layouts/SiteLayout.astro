@@ -1,0 +1,55 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { company } from '../data/company';
+import { breadcrumbSchema, indexingEnabled, organizationSchema, type Crumb } from '../data/seo';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  crumbs?: Crumb[];
+  image?: string;
+  notFound?: boolean;
+}
+
+const { title, description, crumbs = [], image = '/images/industrial-water-treatment.webp', notFound = false } = Astro.props;
+const fullTitle = `${title} | ${company.brand}`;
+const canonical = Astro.site && !notFound ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const socialImage = canonical ? new URL(image, canonical) : undefined;
+const indexable = indexingEnabled(Astro.site) && !notFound;
+const schemas: object[] = [];
+if (canonical && Astro.site) {
+  if (Astro.url.pathname === '/') schemas.push(organizationSchema(Astro.site));
+  if (crumbs.length) schemas.push(breadcrumbSchema(Astro.site, crumbs));
+}
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {!indexable && <meta name="robots" content="noindex, follow" />}
+    {canonical && <link rel="canonical" href={canonical.href} />}
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={company.brand} />
+    {canonical && <meta property="og:url" content={canonical.href} />}
+    {socialImage && <meta property="og:image" content={socialImage.href} />}
+    {socialImage && <meta name="twitter:card" content="summary_large_image" />}
+    {schemas.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <SiteHeader />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

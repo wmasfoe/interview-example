@@ -1,0 +1,19 @@
+---
+import { productPath, type Product } from '../data/catalog';
+interface Props { product: Product; headingLevel?: 2 | 3 }
+const { product, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+---
+<li class="product-card">
+  <a class="product-card-link" href={productPath(product.slug)}>
+    <div class="product-card-media">
+      <img src={product.image} alt="" width="850" height="567" loading="lazy" decoding="async" />
+    </div>
+    <div class="product-card-body">
+      <p class="product-series">{product.series}</p>
+      <Heading>{product.name}</Heading>
+      <p>{product.summary}</p>
+      <span class="product-card-action">View specifications</span>
+    </div>
+  </a>
+</li>

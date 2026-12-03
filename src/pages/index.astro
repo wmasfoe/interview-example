@@ -1,0 +1,50 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Statistics from '../components/Statistics.astro';
+import ContactBand from '../components/ContactBand.astro';
+import ServiceList from '../components/ServiceList.astro';
+import { products } from '../data/catalog';
+import { company } from '../data/company';
+---
+<SiteLayout title="Industrial Water Treatment Equipment" description={`${company.brand} supplies automatic water softeners, reverse osmosis systems and smart chemical dosing equipment from Suzhou, China.`}>
+  <div class="shell home-hero-wrap">
+    <section class="home-hero">
+      <img class="hero-image" src="/images/industrial-water-treatment.webp" alt="" width="1520" height="1014" fetchpriority="high" />
+      <div class="hero-content">
+        <h1>Industrial water<br class="hero-break" /> treatment <span>equipment.</span></h1>
+        <p>Water softening, reverse osmosis and chemical dosing systems. From water quality testing and system design to installation and ongoing maintenance.</p>
+        <div class="hero-actions">
+          <a class="button button-light" href="/products/">Explore products</a>
+          <a class="button button-outline-light" href="/contact/">Contact sales</a>
+        </div>
+      </div>
+    </section>
+    <Statistics />
+  </div>
+
+  <section class="home-products shell" aria-labelledby="product-heading">
+    <div class="section-heading">
+      <div>
+        <h2 id="product-heading">Product range</h2>
+        <p>Compare systems for water softening, purification and dosing.</p>
+      </div>
+      <a class="section-link" href="/products/">View all products</a>
+    </div>
+    <ul class="product-grid" role="list">
+      {products.map((product) => <ProductCard product={product} />)}
+    </ul>
+  </section>
+
+  <section class="home-services" aria-labelledby="service-heading">
+    <div class="shell feature-section">
+      <div class="feature-lead">
+        <h2 id="service-heading">Engineering and service</h2>
+        <p>Lanqi Fluid designs and manufactures industrial water treatment equipment in Suzhou, China, and supports customers through commissioning and ongoing maintenance.</p>
+        <a class="section-link" href="/about/">About Lanqi Fluid</a>
+      </div>
+      <ServiceList />
+    </div>
+  </section>
+  <div class="shell section-space"><ContactBand /></div>
+</SiteLayout>

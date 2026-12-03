@@ -1,0 +1,28 @@
+---
+import Brand from './Brand.astro';
+import { company } from '../data/company';
+import { productPath, products } from '../data/catalog';
+---
+<footer class="site-footer">
+  <div class="footer-inner shell">
+    <div class="footer-grid">
+      <div>
+        <Brand />
+        <p>Industrial water treatment equipment<br />Suzhou, Jiangsu, China</p>
+      </div>
+      <nav aria-label="Products in footer">
+        <h2>Products</h2>
+        {products.map((product) => <a href={productPath(product.slug)}>{product.name}</a>)}
+      </nav>
+      <nav aria-label="Company in footer">
+        <h2>Company</h2>
+        <a href="/about/">About Lanqi Fluid</a>
+        <a href="/contact/">Contact sales</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>{company.name}</span>
+      {company.demonstration && <span>Demonstration site. Company and contact details are illustrative.</span>}
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,37 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { company } from '../data/company';
+
+const crumbs = [{ label: 'Home', path: '/' }, { label: 'Contact', path: '/contact/' }];
+---
+<SiteLayout title="Contact Sales and Service" description="Contact Lanqi Fluid for industrial water treatment equipment inquiries and service support in Suzhou, China." crumbs={crumbs}>
+  <div class="inner-page shell contact-page">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-heading">
+      <h1>Contact Lanqi Fluid</h1>
+      <p>Get in touch with our team about equipment selection, product specifications or service support.</p>
+    </header>
+    {company.demonstration && <p class="demo-note">Demonstration contact details. The listed email and telephone numbers are illustrative.</p>}
+    <div class="contact-grid">
+      <section class="contact-card" aria-labelledby="sales-heading">
+        <h2 id="sales-heading">Sales inquiries</h2>
+        <dl>
+          <div><dt>Email</dt><dd><a href={`mailto:${company.salesEmail}`}>{company.salesEmail}</a></dd></div>
+          <div><dt>Telephone</dt><dd><a href={`tel:${company.salesTel}`}>{company.salesPhone}</a></dd></div>
+        </dl>
+      </section>
+      <section class="contact-card" aria-labelledby="service-heading">
+        <h2 id="service-heading">After-sales service</h2>
+        <dl>
+          <div><dt>Service line · within China</dt><dd><a href={`tel:${company.serviceTel}`}>{company.servicePhone}</a></dd></div>
+          <div><dt>Office hours</dt><dd>{company.hours}</dd></div>
+        </dl>
+      </section>
+    </div>
+    <section class="contact-location" aria-labelledby="location-heading">
+      <h2 id="location-heading">Suzhou office</h2>
+      <address>{company.name}<br />{company.address}</address>
+    </section>
+  </div>
+</SiteLayout>

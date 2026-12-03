@@ -1,0 +1,73 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { productPath, products } from '../../data/catalog';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+const { product } = Astro.props;
+const crumbs = [
+  { label: 'Home', path: '/' },
+  { label: 'Products', path: '/products/' },
+  { label: product.series, path: productPath(product.slug) },
+];
+---
+<SiteLayout title={`${product.series} ${product.name}`} description={product.description} crumbs={crumbs} image={product.image}>
+  <article class="inner-page shell">
+    <Breadcrumbs items={crumbs} />
+    <header class="product-hero">
+      <div class="product-hero-copy">
+        <p class="product-series">{product.series}</p>
+        <h1>{product.name}</h1>
+        <p>{product.description}</p>
+        <a class="button button-primary" href="/contact/">Contact sales</a>
+      </div>
+      <figure>
+        <img src={product.image} alt={product.imageAlt} width="850" height="567" fetchpriority="high" />
+        <figcaption>Illustrative equipment image</figcaption>
+      </figure>
+    </header>
+
+    <div class="product-sections">
+      {product.models && product.columns && (
+        <section aria-labelledby="specifications">
+          <h2 id="specifications">Model specifications</h2>
+          <div class="table-scroll" role="region" aria-labelledby="specifications" tabindex="0">
+            <table>
+              <caption>{product.series} {product.name}</caption>
+              <thead><tr><th scope="col">Model</th>{product.columns.map((column) => <th scope="col">{column}</th>)}</tr></thead>
+              <tbody>
+                {product.models.map((model) => <tr><th scope="row">{model.name}</th>{model.values.map((value) => <td>{value}</td>)}</tr>)}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+      <div class="product-overview">
+        <section aria-labelledby="features">
+          <h2 id="features">Operating features</h2>
+          <dl class="product-feature-list">
+            {product.features.map(({ heading, text }) => <div><dt>{heading}</dt><dd>{text}</dd></div>)}
+          </dl>
+        </section>
+        <section class="application-card" aria-labelledby="applications">
+          <h2 id="applications">Applications</h2>
+          <ul>{product.applications.map((application) => <li>{application}</li>)}</ul>
+        </section>
+      </div>
+      <section class="case-note" aria-labelledby="case-heading">
+        <h2 id="case-heading">Installation example</h2>
+        <h3>{product.case.title}</h3>
+        <p>{product.case.text}</p>
+      </section>
+      <section class="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Frequently asked questions</h2>
+        {product.faq.map(({ question, answer }) => <details open><summary>{question}</summary><p>{answer}</p></details>)}
+      </section>
+      <ContactBand />
+    </div>
+  </article>
+</SiteLayout>

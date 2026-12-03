@@ -1,0 +1,50 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Statistics from '../components/Statistics.astro';
+import ServiceList from '../components/ServiceList.astro';
+import ContactBand from '../components/ContactBand.astro';
+import { company } from '../data/company';
+
+const crumbs = [{ label: 'Home', path: '/' }, { label: 'About', path: '/about/' }];
+const milestones = [
+  { year: '2015', description: 'Introduced the first generation of reverse osmosis equipment.' },
+  { year: '2017', description: 'Obtained ISO 9001 quality management certification.' },
+  { year: '2019', description: 'Recognized as a national high-tech enterprise in China.' },
+  { year: '2021', description: 'Opened the 6,000 m² production facility in Wuzhong.' },
+  { year: '2023', description: 'Introduced the LQ-D smart chemical dosing system with remote monitoring.' },
+  { year: '2025', description: 'Reached more than 800 customers served.' },
+];
+---
+<SiteLayout title="About Lanqi Fluid" description="Learn about Lanqi Fluid Equipment (Suzhou) Co., Ltd., its industrial water treatment engineering, manufacturing and maintenance services." crumbs={crumbs}>
+  <div class="inner-page shell">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-heading">
+      <h1>About Lanqi Fluid</h1>
+      <p>{company.name} develops and manufactures industrial water treatment equipment in Suzhou, China.</p>
+    </header>
+    <div class="about-intro">
+      <div>
+        <h2>From water testing to ongoing maintenance</h2>
+        <p>Lanqi Fluid provides water quality testing, system design, equipment manufacture, installation, commissioning and ongoing maintenance.</p>
+        <p>Its systems are used in electronics and semiconductor manufacturing, food and beverage production, pharmaceuticals, electroplating and HVAC circulation.</p>
+      </div>
+      <img src="/images/industrial-water-treatment.webp" alt="Illustration of pipework in an industrial water treatment facility" width="1520" height="1014" />
+    </div>
+    <Statistics />
+    <div class="about-details section-space">
+      <section aria-labelledby="milestone-heading">
+        <h2 id="milestone-heading">Company milestones</h2>
+        <ol class="timeline" role="list">
+          {milestones.map(({ year, description }) => <li><time datetime={year}>{year}</time><p>{description}</p></li>)}
+        </ol>
+      </section>
+      <section aria-labelledby="terms-heading">
+        <h2 id="terms-heading">Service terms</h2>
+        <ServiceList />
+        <p class="service-regions">Equipment sales cover China. On-site service is primarily available in Jiangsu, Zhejiang and Shanghai, with support elsewhere through service partners.</p>
+      </section>
+    </div>
+    <div class="section-space"><ContactBand /></div>
+  </div>
+</SiteLayout>

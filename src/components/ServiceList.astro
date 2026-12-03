@@ -1,0 +1,6 @@
+---
+import { serviceTerms } from '../data/company';
+---
+<dl class="service-list">
+  {serviceTerms.map(({ title, text }) => <div><dt>{title}</dt><dd>{text}</dd></div>)}
+</dl>

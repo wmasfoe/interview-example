@@ -1,13 +1,10 @@
 ---
 import { company } from '../data/company';
 interface Props { heading?: string }
-const { heading = 'Discuss your water treatment requirements' } = Astro.props;
+const { heading = 'Discuss your water treatment project' } = Astro.props;
 ---
 <section class="contact-band" aria-label="Sales inquiries">
-  <div>
-    <h2>{heading}</h2>
-    <p>Get in touch with the Lanqi Fluid sales team.</p>
-  </div>
+  <h2>{heading}</h2>
   <div class="contact-band-actions">
     <a class="button button-light" href={`mailto:${company.salesEmail}`}>Email sales</a>
     <a class="contact-phone" href={`tel:${company.salesTel}`}>{company.salesPhone}</a>

@@ -10,23 +10,21 @@ if [[ ! $VPS_HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ || ! $VPS_USER =~ ^[a-z_][a-z0-
   printf 'Invalid VPS_HOST, non-root VPS_USER, or VPS_PORT.\n' >&2
   exit 1
 fi
-if [[ ! $SITE_URL =~ ^https://[a-zA-Z0-9][a-zA-Z0-9.-]*$ || ! $SITE_INDEXABLE =~ ^(true|false)$ ]]; then
-  printf 'SITE_URL must be an HTTPS hostname without a trailing slash, and SITE_INDEXABLE must be true or false.\n' >&2
-  exit 1
-fi
-
 release="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 if [[ ! $release =~ ^[0-9a-f]{40}-[0-9]+-[0-9]+$ ]]; then
   printf 'Invalid GitHub release identifier.\n' >&2
   exit 1
 fi
 
-for path in index.html products/lq-ro/index.html 404.html robots.txt; do
+for path in index.html products/lq-ro/index.html 404.html robots.txt sitemap.xml; do
   test -s "dist/$path"
 done
-if [[ $SITE_INDEXABLE == true ]]; then
-  test -s dist/sitemap.xml
+sitemap_url=$(sed -n 's/^Sitemap: //p' dist/robots.txt)
+if [[ ! $sitemap_url =~ ^https://[a-zA-Z0-9][a-zA-Z0-9.-]*/sitemap\.xml$ ]]; then
+  printf 'The production build must declare its HTTPS sitemap in dist/robots.txt.\n' >&2
+  exit 1
 fi
+site_url=${sitemap_url%/sitemap.xml}
 mkdir -p dist/.well-known
 printf '%s\n' "$release" > dist/.well-known/release.txt
 
@@ -49,5 +47,5 @@ ssh "${ssh_options[@]}" "$target" "umask 022 && mkdir -- '$release_dir'"
 printf -v rsync_ssh '%q ' ssh "${ssh_options[@]}"
 rsync -rlt --chmod=D755,F644 -e "$rsync_ssh" -- dist/ "$target:$release_dir/"
 
-printf -v activate 'bash -s -- %q %q %q %q' "$site_root" "$release" "$SITE_URL" "$SITE_INDEXABLE"
+printf -v activate 'bash -s -- %q %q %q true' "$site_root" "$release" "$site_url"
 ssh "${ssh_options[@]}" "$target" "$activate" < deploy/activate.sh

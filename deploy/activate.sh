@@ -75,6 +75,7 @@ require_status /robots.txt 200
 require_status "/deployment-check-not-found-$release/" 404
 if [[ $indexable == true ]]; then
   require_status /sitemap.xml 200
+  grep -Fxq "Sitemap: $site_url/sitemap.xml" <<< "$("${http[@]}" --fail "$site_url/robots.txt")"
 fi
 
 printf 'Deployed %s to %s.\n' "$release" "$site_url"

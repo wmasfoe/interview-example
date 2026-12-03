@@ -5,21 +5,18 @@ import { defineConfig } from 'astro/config';
 const envFile = new URL('./.env', import.meta.url);
 if (existsSync(envFile)) loadEnvFile(envFile);
 
-const configuredSite = process.env.SITE_URL?.trim();
-let site;
-if (configuredSite) {
-  const url = new URL(configuredSite);
-  if (url.protocol !== 'https:' || url.username || url.password || url.href !== `${url.origin}/`) {
-    throw new Error('SITE_URL must be an HTTPS origin, such as https://www.example.com.');
-  }
-  site = url.origin;
+const site = new URL(process.env.SITE_URL?.trim() || 'https://velmov.com');
+if (site.protocol !== 'https:' || site.port || site.href !== `${site.origin}/`) {
+  throw new Error('SITE_URL must be an HTTPS origin, such as https://velmov.com.');
 }
-if (process.env.SITE_INDEXABLE === 'true' && !site) {
-  throw new Error('Set SITE_URL before enabling indexing.');
+
+process.env.SITE_INDEXABLE ??= 'true';
+if (!['true', 'false'].includes(process.env.SITE_INDEXABLE)) {
+  throw new Error('SITE_INDEXABLE must be true or false.');
 }
 
 export default defineConfig({
-  ...(site ? { site } : {}),
+  site: site.origin,
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },

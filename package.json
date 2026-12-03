@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro build",
+    "build": "npm run check && astro build",
     "preview": "astro preview"
   },
   "dependencies": { "astro": "7.4.14" },

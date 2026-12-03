@@ -5,7 +5,8 @@ export type Crumb = { label: string; path: string };
 
 export const publicPaths = ['/', '/products/', ...products.map(({ slug }) => productPath(slug)), '/about/', '/contact/'];
 
-export const indexingEnabled = (site: URL | string | undefined) => Boolean(site && import.meta.env.SITE_INDEXABLE === 'true');
+export const indexingEnabled = (site: URL | string | undefined) =>
+  Boolean(site && import.meta.env.PROD && import.meta.env.SITE_INDEXABLE === 'true');
 
 export function organizationSchema(site: URL) {
   return {
@@ -16,8 +17,7 @@ export function organizationSchema(site: URL) {
     alternateName: [company.brand, company.alternateName],
     url: new URL('/', site).href,
     description: company.description,
-    email: company.salesEmail,
-    telephone: company.salesPhone,
+    ...(!company.demonstration && { email: company.salesEmail, telephone: company.salesPhone }),
   };
 }
 
